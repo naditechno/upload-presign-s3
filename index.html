@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>S3 Presigned URL Upload</title>
+  </head>
+  <body>
+    <h1>Upload File to S3 (Presigned URL)</h1>
+    <form id="uploadForm">
+      <input type="file" id="fileInput" required />
+      <input
+        type="text"
+        id="presignedUrl"
+        placeholder="Paste Presigned URL here"
+        required
+        style="width: 400px"
+      />
+      <button type="submit">Upload</button>
+    </form>
+    <div id="result"></div>
+    <script>
+      document
+        .getElementById("uploadForm")
+        .addEventListener("submit", async function (e) {
+          e.preventDefault();
+          const file = document.getElementById("fileInput").files[0];
+          const url = document.getElementById("presignedUrl").value;
+          if (!file || !url) return;
+
+          try {
+            const res = await fetch(url, {
+              method: "PUT",
+              body: file,
+              headers: {
+                "Content-Type": file.type || "application/octet-stream",
+              },
+            });
+            if (res.ok) {
+              document.getElementById("result").textContent =
+                "Upload successful!";
+            } else {
+              document.getElementById("result").textContent =
+                "Upload failed: " + res.statusText;
+            }
+          } catch (err) {
+            document.getElementById("result").textContent = "Error: " + err;
+          }
+        });
+    </script>
+  </body>
+</html>
